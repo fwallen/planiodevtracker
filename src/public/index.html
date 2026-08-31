@@ -32,10 +32,10 @@
   <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
 </head>
 
-<body class="h-full bg-gray-100 text-gray-800" x-data x-init="$store.tasks.load()">
+<body class="h-dvh flex flex-col overflow-hidden bg-gray-100 text-gray-800" x-data x-init="$store.tasks.load()">
 
   <!-- Header -->
-  <header class="bg-brand text-white shadow-md">
+  <header class="bg-brand text-white shadow-md flex-shrink-0">
     <div class="max-w-screen-2xl mx-auto px-4 py-3 flex items-center gap-4">
       <h1 class="text-lg font-semibold tracking-tight flex-1">Dev Task Tracker</h1>
 
@@ -95,7 +95,7 @@
   <div
     x-show="$store.tasks.syncMsg"
     x-transition.opacity
-    class="max-w-screen-2xl mx-auto px-4 pt-2">
+    class="max-w-screen-2xl w-full mx-auto px-4 pt-2 flex-shrink-0">
     <div :class="$store.tasks.syncError
            ? 'bg-red-100 border border-red-300 text-red-800'
            : 'bg-green-100 border border-green-300 text-green-800'"
@@ -104,16 +104,16 @@
   </div>
 
   <!-- Board View -->
-  <main x-show="$store.tasks.view === 'board'" class="max-w-screen-2xl mx-auto px-4 py-4">
-    <div x-data="boardComponent()" x-init="init()" class="flex gap-4 overflow-x-auto pb-4">
+  <main x-show="$store.tasks.view === 'board'" class="max-w-screen-2xl w-full mx-auto px-4 py-4 flex-1 min-h-0 flex flex-col">
+    <div x-data="boardComponent()" x-init="init()" class="flex gap-4 overflow-x-auto overflow-y-hidden pb-4 flex-1 min-h-0">
       <template x-for="col in columns" :key="col.status">
-        <div class="flex-shrink-0 w-72 bg-white rounded-lg shadow-sm flex flex-col">
-          <div class="px-3 py-2 border-b border-gray-100 font-medium text-sm flex items-center justify-between">
+        <div class="flex-shrink-0 w-72 max-h-full bg-white rounded-lg shadow-sm flex flex-col">
+          <div class="px-3 py-2 border-b border-gray-100 font-medium text-sm flex items-center justify-between flex-shrink-0">
             <span x-text="col.label"></span>
             <span class="text-xs text-gray-400 font-normal"
                   x-text="tasksFor(col.status).length"></span>
           </div>
-          <div class="p-2 flex flex-col gap-2 flex-1 min-h-[120px]"
+          <div class="p-2 flex flex-col gap-2 flex-1 min-h-[120px] overflow-y-auto"
                :data-status="col.status">
             <template x-for="task in tasksFor(col.status)" :key="task.id">
               <div x-data="taskCard(task)" @click="open()" :data-task-id="task.id" class="task-card cursor-grab active:cursor-grabbing">
@@ -161,7 +161,7 @@
   </main>
 
   <!-- My Day View -->
-  <main x-show="$store.tasks.view === 'myday'" class="max-w-screen-2xl mx-auto px-4 py-4">
+  <main x-show="$store.tasks.view === 'myday'" class="max-w-screen-2xl w-full mx-auto px-4 py-4 flex-1 min-h-0 overflow-y-auto">
     <div x-data="boardComponent()" x-init="init()">
       <h2 class="text-sm font-medium text-gray-500 mb-3">In progress or feedback received — drag to reorder</h2>
       <div class="flex flex-col gap-2 max-w-2xl" data-myday>
