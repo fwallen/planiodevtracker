@@ -2,6 +2,7 @@ version: '3.9'
 services:
   app:
     container_name: devtracker_app
+    image: devtracker_app
     build: .
     ports:
       - "8980:80"
@@ -11,6 +12,31 @@ services:
       - devtracker_vendor:/var/www/api/vendor
     depends_on:
       - mysql
+    env_file:
+      - .env
+    networks:
+      - devtracker_net
+
+  # Pulls Plan.io updates on a timer (default every 15 min; set
+  # SYNC_INTERVAL_SECONDS in .env). Same image and code mounts as app, so it runs
+  # exactly the sync the board's Sync button runs. Logs: ./dev logs scheduler
+  scheduler:
+    container_name: devtracker_scheduler
+    image: devtracker_app
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    command: >
+      sh -c 'while true; do
+               php /var/www/api/bin/sync.php;
+               sleep "$${SYNC_INTERVAL_SECONDS:-900}";
+             done'
+    volumes:
+      - ./src/api:/var/www/api
+      - devtracker_vendor:/var/www/api/vendor
+    depends_on:
+      - mysql
+      - app
     env_file:
       - .env
     networks:

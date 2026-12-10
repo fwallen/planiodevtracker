@@ -65,7 +65,7 @@ Then open **http://localhost:8980**.
 | App     | http://localhost:8980  | The SPA + JSON API                               |
 | MySQL   | `localhost:8981`       | For TablePlus / any DB client. DB `devtracker`, user `devtracker`, password `devtracker` |
 
-Docker resources are all prefixed `devtracker_` (`devtracker_app`, `devtracker_mysql`,
+Docker resources are all prefixed `devtracker_` (`devtracker_app`, `devtracker_scheduler`, `devtracker_mysql`,
 `devtracker_net`, `devtracker_mysql_data`) so they won't collide with other Compose projects.
 
 ---
@@ -85,6 +85,7 @@ A thin wrapper around `docker-compose` and the container tooling:
 ./dev migrate          Run pending migrations
 ./dev migrate:status   Show applied / pending migrations
 ./dev migrate:create <Name>   Scaffold a new migration
+./dev sync             Run a Plan.io sync now
 ./dev mysql            Open a MySQL shell
 ./dev ps               Show container status
 ```
@@ -149,6 +150,13 @@ Read-only import of issues assigned to you. Configure it from the in-app **Setti
 
 Use **Test Connection** to verify the key. Then **Sync Plan.io** from the header.
 
+**Scheduled sync.** The `devtracker_scheduler` container runs the same sync automatically every
+15 minutes (`SYNC_INTERVAL_SECONDS` in `.env`; restart it after changing:
+`docker-compose up -d scheduler`). An open board re-reads tasks every 2 minutes to pick up its
+changes. `./dev logs scheduler` shows one line per run; `./dev sync` runs one immediately. Until
+Plan.io is configured in Settings, each run just logs "not configured" and waits for the next.
+Syncs are serialised with a MySQL advisory lock, so the button and the scheduler never overlap.
+
 Sync behavior:
 
 - New issues (no matching `planio_issue_id`) are inserted with status `new`.
@@ -176,7 +184,7 @@ Sync behavior:
 
 ## Configuration
 
-Only the database connection lives in `.env` (copied from `.env.example`):
+Only the database connection and the sync interval live in `.env` (copied from `.env.example`):
 
 ```ini
 DB_HOST=mysql
@@ -184,6 +192,7 @@ DB_PORT=3306
 DB_NAME=devtracker
 DB_USER=devtracker
 DB_PASS=devtracker
+SYNC_INTERVAL_SECONDS=900
 ```
 
 `.env` is git-ignored. Plan.io credentials and the feedback-warning threshold are configured

@@ -27,6 +27,20 @@ document.addEventListener('alpine:init', () => {
       this.items = await api.get('/tasks');
     },
 
+    // The scheduler syncs Plan.io in the background (devtracker_scheduler), so
+    // re-read tasks periodically to show its changes. This only hits our own
+    // API, never Plan.io. Skipped while the tab is hidden, a drag is in flight,
+    // a sync is running, or the detail modal is open — replacing items under
+    // those would fight SortableJS or drop the modal's detail-only fields.
+    startAutoRefresh(intervalMs = 120000) {
+      const refresh = () => {
+        if (document.hidden || this._skipClick || this.syncing || this.detail !== null) return;
+        this.load().catch(e => console.warn('[devtracker] auto-refresh failed:', e));
+      };
+      setInterval(refresh, intervalMs);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    },
+
     find(id) {
       return this.items.find(t => t.id === id) ?? null;
     },

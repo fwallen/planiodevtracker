@@ -36,6 +36,9 @@ case "$CMD" in
   migrate:create)
     docker exec devtracker_app php /var/www/api/vendor/bin/phoenix create "${2:-NewMigration}" --config /var/www/api/phoenix.php
     ;;
+  sync)
+    docker exec devtracker_app php /var/www/api/bin/sync.php
+    ;;
   mysql)
     docker exec -it devtracker_mysql mysql -u devtracker -pdevtracker devtracker
     ;;
@@ -55,6 +58,7 @@ case "$CMD" in
     echo "  migrate         Run pending migrations"
     echo "  migrate:status  Show applied/pending migrations"
     echo "  migrate:create  Scaffold a new migration (e.g. ./dev migrate:create AddIndexToTasks)"
+    echo "  sync            Run a Plan.io sync now (the scheduler also runs one every SYNC_INTERVAL_SECONDS)"
     echo "  mysql           Open a MySQL shell"
     echo "  ps        Show container status"
     ;;
